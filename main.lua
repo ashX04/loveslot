@@ -48,4 +48,36 @@ end
 
 function love.keypressed(key)
     UI.keypressed(key)
+    
+    -- Toggle fisheye effect with 'F' key
+    if key == "f" then
+        local Effects = require("effects")
+        Effects.fisheye.enabled = not Effects.fisheye.enabled
+    end
+    
+    -- Adjust fisheye intensity with number keys (safer range)
+    if key >= "1" and key <= "9" then
+        local Effects = require("effects")
+        local intensity = (tonumber(key) - 1) * 0.05 -- 0.0 to 0.4 intensity range (much safer)
+        Effects.fisheye.baseIntensity = intensity
+        Effects.setFisheyeIntensity(intensity, true)
+    end
+    
+    -- Toggle chromatic aberration with 'C' key
+    if key == "c" then
+        local Effects = require("effects")
+        Effects.chromaticAberration.enabled = not Effects.chromaticAberration.enabled
+    end
+    
+    -- Test effects with debug keys
+    if key == "t" then
+        local Effects = require("effects")
+        Effects.triggerScreenFlash({1, 0, 0}, 0.5, 0.5)
+        Effects.triggerZoomPulse(0.2, 1.0)
+    end
+    
+    if key == "y" then
+        local Effects = require("effects")
+        Effects.addExplosionParticles(600, 300, 50, {1, 1, 0})
+    end
 end

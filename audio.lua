@@ -50,6 +50,12 @@ function Audio.playBonusSound()
     sound:play()
 end
 
+function Audio.playJackpotSound()
+    local sound = love.audio.newSource(Audio.generateJackpotSound(), "static")
+    sound:setVolume(1.5 * Audio.masterVolume)
+    sound:play()
+end
+
 function Audio.generateSpinSound()
     local sampleRate = 44100
     local duration = 2.5
@@ -369,6 +375,54 @@ function Audio.stopAmbientMusic()
     if Audio.ambientMusic then
         Audio.ambientMusic:stop()
     end
+end
+
+function Audio.generateJackpotSound()
+    local sampleRate = 44100
+    local duration = 6.0 -- Extra long for jackpot
+    local samples = math.floor(sampleRate * duration)
+    local soundData = love.sound.newSoundData(samples, sampleRate, 16, 1)
+    
+    for i = 0, samples - 1 do
+        local t = i / sampleRate
+        
+        -- Ultimate divine fanfare
+        local baseFreq = 220 + t * 100
+        local epicMelody = 0
+        for j = 1, 8 do
+            epicMelody = epicMelody + math.sin(2 * math.pi * baseFreq * j * t) * (0.9 / j)
+        end
+        epicMelody = epicMelody * 0.3
+        
+        -- Massive brass section
+        local brass = 0
+        for j = 1, 12 do
+            brass = brass + math.sin(2 * math.pi * (baseFreq + j * 50) * t) * (0.8 / j)
+        end
+        brass = brass * 0.4
+        
+        -- Celestial choir
+        local choir = 0
+        for j = 1, 16 do
+            local choirFreq = 440 * math.pow(2, (j-1)/12)
+            choir = choir + math.sin(2 * math.pi * choirFreq * t + j) * (0.7 / j)
+        end
+        choir = choir * 0.2
+        
+        -- Epic drums
+        local drums = math.sin(2 * math.pi * 60 * t) * math.exp(-math.fmod(t, 0.25) * 12) * 0.6
+        
+        -- Reality-bending effects
+        local warp = math.sin(2 * math.pi * (50 + t * 500) * t) * 0.3
+        
+        -- Massive envelope with multiple swells
+        local envelope = 1 + math.sin(t * 1) * 0.8 + math.sin(t * 3) * 0.4
+        local sample = (epicMelody + brass + choir + drums + warp) * envelope * 0.3
+        
+        soundData:setSample(i, math.max(-1, math.min(1, sample)))
+    end
+    
+    return soundData
 end
 
 return Audio

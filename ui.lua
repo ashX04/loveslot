@@ -41,10 +41,10 @@ end
 function UI.draw()
     local gameUI = Game.getUI()
     
-    -- DQ11 style UI panels
+    -- DQ11 style UI panels (NO fisheye for readability and stability)
     love.graphics.setFont(love.graphics.newFont(22))
     
-    -- Main info panel (enhanced for bonus mode)
+    -- Main info panel (enhanced for bonus mode) - NO FISHEYE
     local panelColor = Game.getBonusMode() and {0.2, 0.1, 0.1, 0.9} or {0.1, 0.1, 0.2, 0.9}
     local borderColor = Game.getBonusMode() and {1, 0.4, 0.2} or {0.8, 0.6, 0.2}
     
@@ -80,43 +80,75 @@ function UI.draw()
         end
     end
     
-    -- Enhanced win amount display
+    -- Enhanced win amount display with GENTLE fisheye only for big wins
     if Game.getWinAmount() > 0 then
         local pulse = math.sin(love.timer.getTime() * 12) * 0.4 + 0.6
-        
-        -- Win panel background with tier-based coloring
         local winTier = Game.getWinTier(Game.getWinAmount())
         local winColor = UI.getWinTierColor(winTier.name)
         
-        love.graphics.setColor(winColor[1] * 0.3, winColor[2] * 0.3, winColor[3] * 0.3, 0.9)
-        love.graphics.rectangle("fill", gameUI.messageX - 150, gameUI.messageY + 50, 300, 80)
-        love.graphics.setColor(winColor)
-        love.graphics.rectangle("line", gameUI.messageX - 150, gameUI.messageY + 50, 300, 80)
-        
-        love.graphics.setColor(winColor[1], winColor[2], winColor[3], pulse)
-        love.graphics.setFont(love.graphics.newFont(20))
-        love.graphics.printf("Congratulations!\n" .. Game.getLastWinType() .. 
-                            "\nYou win " .. Game.getWinAmount() .. " tokens!", 
-                            gameUI.messageX - 140, gameUI.messageY + 55, 280, "center")
+        -- Only apply fisheye for MEGA and LEGENDARY wins
+        if string.find(winTier.name, "MEGA") or string.find(winTier.name, "LEGENDARY") then
+            Effects.drawWithFisheye(function(x, y)
+                love.graphics.setColor(winColor[1] * 0.3, winColor[2] * 0.3, winColor[3] * 0.3, 0.9)
+                love.graphics.rectangle("fill", x - 150, y + 50, 300, 80)
+                love.graphics.setColor(winColor)
+                love.graphics.rectangle("line", x - 150, y + 50, 300, 80)
+                
+                love.graphics.setColor(winColor[1], winColor[2], winColor[3], pulse)
+                love.graphics.setFont(love.graphics.newFont(20))
+                love.graphics.printf("Congratulations!\n" .. Game.getLastWinType() .. 
+                                    "\nYou win " .. Game.getWinAmount() .. " tokens!", 
+                                    x - 140, y + 55, 280, "center")
+            end, gameUI.messageX, gameUI.messageY)
+        else
+            -- Draw normally for smaller wins
+            love.graphics.setColor(winColor[1] * 0.3, winColor[2] * 0.3, winColor[3] * 0.3, 0.9)
+            love.graphics.rectangle("fill", gameUI.messageX - 150, gameUI.messageY + 50, 300, 80)
+            love.graphics.setColor(winColor)
+            love.graphics.rectangle("line", gameUI.messageX - 150, gameUI.messageY + 50, 300, 80)
+            
+            love.graphics.setColor(winColor[1], winColor[2], winColor[3], pulse)
+            love.graphics.setFont(love.graphics.newFont(20))
+            love.graphics.printf("Congratulations!\n" .. Game.getLastWinType() .. 
+                                "\nYou win " .. Game.getWinAmount() .. " tokens!", 
+                                gameUI.messageX - 140, gameUI.messageY + 55, 280, "center")
+        end
     end
     
-    -- Main message with enhanced styling
+    -- Main message with gentle fisheye only for special messages
     local message = Game.getMessage()
     if message ~= "" then
-        love.graphics.setColor(0.1, 0.1, 0.2, 0.9)
-        love.graphics.rectangle("fill", gameUI.messageX - 120, gameUI.messageY - 10, 240, 50)
-        love.graphics.setColor(0.8, 0.6, 0.2)
-        love.graphics.rectangle("line", gameUI.messageX - 120, gameUI.messageY - 10, 240, 50)
-        
-        local messageColor, fontSize, bounce = UI.getMessageStyle(message)
-        
-        love.graphics.setColor(messageColor)
-        love.graphics.setFont(love.graphics.newFont(fontSize))
-        love.graphics.printf(message, gameUI.messageX - 100, gameUI.messageY + bounce, 200, "center")
+        if string.find(message, "JACKPOT") or string.find(message, "BONUS") then
+            Effects.drawWithFisheye(function(x, y)
+                love.graphics.setColor(0.1, 0.1, 0.2, 0.9)
+                love.graphics.rectangle("fill", x - 120, y - 10, 240, 50)
+                love.graphics.setColor(0.8, 0.6, 0.2)
+                love.graphics.rectangle("line", x - 120, y - 10, 240, 50)
+                
+                local messageColor, fontSize, bounce = UI.getMessageStyle(message)
+                
+                love.graphics.setColor(messageColor)
+                love.graphics.setFont(love.graphics.newFont(fontSize))
+                love.graphics.printf(message, x - 100, y + bounce, 200, "center")
+            end, gameUI.messageX, gameUI.messageY)
+        else
+            -- Draw normally for regular messages
+            love.graphics.setColor(0.1, 0.1, 0.2, 0.9)
+            love.graphics.rectangle("fill", gameUI.messageX - 120, gameUI.messageY - 10, 240, 50)
+            love.graphics.setColor(0.8, 0.6, 0.2)
+            love.graphics.rectangle("line", gameUI.messageX - 120, gameUI.messageY - 10, 240, 50)
+            
+            local messageColor, fontSize, bounce = UI.getMessageStyle(message)
+            
+            love.graphics.setColor(messageColor)
+            love.graphics.setFont(love.graphics.newFont(fontSize))
+            love.graphics.printf(message, gameUI.messageX - 100, gameUI.messageY + bounce, 200, "center")
+        end
     end
     
-    -- Enhanced buttons with bonus mode styling
+    -- Buttons drawn normally for usability - NO FISHEYE
     local buttonStyle = Game.getBonusMode() and "bonus" or "normal"
+    
     UI.drawButton("SPIN", 500, gameUI.buttonY, 120, 50, 
                   Game.getState() == "idle" and Game.getBalance() >= Game.getBet(), "spin", buttonStyle)
     UI.drawButton("BET +", 640, gameUI.buttonY, 80, 50, Game.getBet() < Game.getMaxBet(), "betplus", buttonStyle)
@@ -124,50 +156,7 @@ function UI.draw()
     UI.drawButton("MAX BET", 820, gameUI.buttonY, 100, 50, Game.getBet() < Game.getMaxBet(), "maxbet", buttonStyle)
 end
 
-function UI.getWinTierColor(tierName)
-    if tierName == "LEGENDARY WIN" then
-        return {1, 0.2, 0.8} -- Magenta
-    elseif tierName == "MEGA WIN" then
-        return {1, 0.8, 0.2} -- Gold
-    elseif tierName == "Huge Win" then
-        return {1, 0.4, 0.2} -- Orange
-    elseif tierName == "Big Win" then
-        return {0.2, 1, 0.2} -- Green
-    elseif tierName == "Good Win" then
-        return {0.2, 0.8, 1} -- Blue
-    else
-        return {0.8, 0.8, 0.8} -- Gray
-    end
-end
-
-function UI.getMessageStyle(message)
-    local messageColor, fontSize, bounce
-    
-    if string.find(message, "LEGENDARY") then
-        messageColor = {1, 0.2, 0.8} -- Magenta
-        fontSize = 40
-        bounce = math.sin(love.timer.getTime() * 25) * 10
-    elseif string.find(message, "MEGA") then
-        messageColor = {1, 0.8, 0.2} -- Gold
-        fontSize = 36
-        bounce = math.sin(love.timer.getTime() * 20) * 8
-    elseif string.find(message, "BONUS") then
-        messageColor = {1, 0.4, 0.2} -- Orange
-        fontSize = 32
-        bounce = math.sin(love.timer.getTime() * 15) * 6
-    elseif string.find(message, "Big Win") or string.find(message, "Huge Win") then
-        messageColor = {0.2, 1, 0.2} -- Green
-        fontSize = 28
-        bounce = math.sin(love.timer.getTime() * 12) * 4
-    else
-        messageColor = {1, 1, 0.8} -- Light yellow
-        fontSize = 24
-        bounce = string.find(message, "Win") and math.sin(love.timer.getTime() * 8) * 2 or 0
-    end
-    
-    return messageColor, fontSize, bounce
-end
-
+-- Regular button drawing function (was drawButtonWithoutFisheye)
 function UI.drawButton(text, x, y, width, height, enabled, id, style)
     local hover = buttonHover[id] or false
     local press = buttonPress[id] or 0
@@ -229,6 +218,50 @@ function UI.drawButton(text, x, y, width, height, enabled, id, style)
         love.graphics.setColor(glowColor)
         love.graphics.rectangle("line", x - 3, y - 3, width + 6, height + 6)
     end
+end
+
+function UI.getWinTierColor(tierName)
+    if tierName == "LEGENDARY WIN" then
+        return {1, 0.2, 0.8} -- Magenta
+    elseif tierName == "MEGA WIN" then
+        return {1, 0.8, 0.2} -- Gold
+    elseif tierName == "Huge Win" then
+        return {1, 0.4, 0.2} -- Orange
+    elseif tierName == "Big Win" then
+        return {0.2, 1, 0.2} -- Green
+    elseif tierName == "Good Win" then
+        return {0.2, 0.8, 1} -- Blue
+    else
+        return {0.8, 0.8, 0.8} -- Gray
+    end
+end
+
+function UI.getMessageStyle(message)
+    local messageColor, fontSize, bounce
+    
+    if string.find(message, "LEGENDARY") then
+        messageColor = {1, 0.2, 0.8} -- Magenta
+        fontSize = 40
+        bounce = math.sin(love.timer.getTime() * 25) * 10
+    elseif string.find(message, "MEGA") then
+        messageColor = {1, 0.8, 0.2} -- Gold
+        fontSize = 36
+        bounce = math.sin(love.timer.getTime() * 20) * 8
+    elseif string.find(message, "BONUS") then
+        messageColor = {1, 0.4, 0.2} -- Orange
+        fontSize = 32
+        bounce = math.sin(love.timer.getTime() * 15) * 6
+    elseif string.find(message, "Big Win") or string.find(message, "Huge Win") then
+        messageColor = {0.2, 1, 0.2} -- Green
+        fontSize = 28
+        bounce = math.sin(love.timer.getTime() * 12) * 4
+    else
+        messageColor = {1, 1, 0.8} -- Light yellow
+        fontSize = 24
+        bounce = string.find(message, "Win") and math.sin(love.timer.getTime() * 8) * 2 or 0
+    end
+    
+    return messageColor, fontSize, bounce
 end
 
 function UI.mousepressed(x, y, button)
