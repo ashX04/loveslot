@@ -425,4 +425,55 @@ function Audio.generateJackpotSound()
     return soundData
 end
 
+function Audio.generateBonusSound()
+    local sampleRate = 44100
+    local duration = 3.5
+    local samples = math.floor(sampleRate * duration)
+    local soundData = love.sound.newSoundData(samples, sampleRate, 16, 1)
+    
+    for i = 0, samples - 1 do
+        local t = i / sampleRate
+        
+        -- Epic bonus activation fanfare
+        local baseFreq = 440 + t * 80
+        local melody = math.sin(2 * math.pi * baseFreq * t) * math.sin(2 * math.pi * baseFreq * 0.75 * t)
+        
+        -- Triumphant brass section
+        local brass = 0
+        for j = 1, 6 do
+            brass = brass + math.sin(2 * math.pi * baseFreq * j * 0.5 * t) * (0.7 / j)
+        end
+        brass = brass * 0.5
+        
+        -- Magical chimes for bonus excitement
+        local chimes = 0
+        for j = 1, 4 do
+            local chimeFreq = 880 + j * 220
+            chimes = chimes + math.sin(2 * math.pi * chimeFreq * t) * math.exp(-t * j * 0.8) * 0.4
+        end
+        
+        -- Dynamic envelope with excitement buildup
+        local envelope = math.min(1, t * 4) * (1 + math.sin(t * 6) * 0.3)
+        local sample = (melody + brass + chimes) * envelope * 0.6
+        
+        soundData:setSample(i, math.max(-1, math.min(1, sample)))
+    end
+    
+    return soundData
+end
+
+-- Add missing functions
+function Audio.update(dt)
+    -- Update any ongoing audio effects or fade-outs
+    -- This function is called every frame but currently no ongoing audio processing needed
+end
+
+function Audio.toggleAmbientMode()
+    if Audio.ambientMusic and Audio.ambientMusic:isPlaying() then
+        Audio.stopAmbientMusic()
+    else
+        Audio.playAmbientMusic()
+    end
+end
+
 return Audio

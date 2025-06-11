@@ -223,6 +223,10 @@ function Effects.preRender()
     Effects.fisheye.centerY = love.graphics.getHeight() / 2
 end
 
+function Effects.postRender()
+    love.graphics.pop()
+end
+
 function Effects.applyFisheyeTransform(x, y)
     if not Effects.fisheye.enabled then
         return x, y
@@ -382,6 +386,44 @@ function Effects.triggerZoomPulse(intensity, duration)
     Effects.zoomPulse.maxDuration = duration or 0.8
 end
 
+-- Add missing functions
+function Effects.drawBackgroundPattern()
+    local time = love.timer.getTime()
+    
+    -- Subtle animated background pattern
+    love.graphics.setColor(0.1, 0.08, 0.2, 0.3)
+    for i = 0, 20 do
+        local x = (i * 70 + math.sin(time * 0.5 + i) * 20) % (love.graphics.getWidth() + 70)
+        local y = math.sin(time * 0.3 + i * 0.5) * 30 + love.graphics.getHeight() / 2
+        love.graphics.circle("fill", x, y, 15 + math.sin(time * 2 + i) * 5)
+    end
+    
+    -- Mystical rune symbols in background
+    love.graphics.setColor(0.15, 0.1, 0.25, 0.2)
+    for i = 1, 8 do
+        local x = (i * 180 + math.cos(time * 0.2 + i) * 40) % (love.graphics.getWidth() + 180)
+        local y = 100 + math.sin(time * 0.25 + i * 0.7) * 50
+        local size = 30 + math.sin(time * 1.5 + i) * 10
+        
+        -- Draw simple rune shape
+        love.graphics.push()
+        love.graphics.translate(x, y)
+        love.graphics.rotate(time * 0.1 + i)
+        love.graphics.rectangle("line", -size/2, -size/2, size, size)
+        love.graphics.line(-size/2, 0, size/2, 0)
+        love.graphics.line(0, -size/2, 0, size/2)
+        love.graphics.pop()
+    end
+end
+
+function Effects.getParticleCount()
+    return #Effects.particles
+end
+
+function Effects.toggleParticleSystem()
+    Effects.particlesEnabled = not Effects.particlesEnabled
+end
+
 function Effects.draw()
     -- Draw particles with enhanced effects
     for _, p in ipairs(Effects.particles) do
@@ -419,8 +461,6 @@ function Effects.draw()
                               Effects.screenFlash.color[3], Effects.screenFlash.intensity)
         love.graphics.rectangle("fill", 0, 0, love.graphics.getWidth(), love.graphics.getHeight())
     end
-    
-    love.graphics.pop()
 end
 
 return Effects

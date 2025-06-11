@@ -314,6 +314,11 @@ function UI.keypressed(key)
     end
 end
 
+function UI.keyreleased(key)
+    -- Handle key release events if needed
+    -- Currently no specific key release handling required
+end
+
 function UI.isInButton(x, y, bx, by, width, height)
     return x >= bx and x <= bx + width and y >= by and y <= by + height
 end
